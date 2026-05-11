@@ -1,0 +1,1833 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Taller de Simetria</title>
+  <style>
+    :root {
+      --bg: #f6f7f2;
+      --panel: #ffffff;
+      --ink: #25313a;
+      --muted: #6d7880;
+      --line: #d7ded8;
+      --accent: #2f8f83;
+      --accent-dark: #1f6f67;
+      --blue: #286aa6;
+      --warm: #f2b84b;
+      --danger: #d95b58;
+      --shadow: 0 14px 34px rgba(32, 43, 50, .11);
+      --toolbar: 76px;
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      overflow: hidden;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: var(--toolbar) minmax(0, 1fr) 260px;
+      grid-template-rows: 64px minmax(0, 1fr);
+      height: 100vh;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, .9);
+      backdrop-filter: blur(10px);
+      z-index: 5;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #e4f1ef;
+      color: var(--accent-dark);
+      box-shadow: inset 0 0 0 1px #c8dfdc;
+      flex: 0 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.2vw, 24px);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .subhead {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions,
+    .compact-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-button,
+    .tool-button {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink);
+      position: relative;
+    }
+
+    .top-actions .icon-button {
+      width: 42px;
+      height: 42px;
+      background: #f1f4f0;
+      box-shadow: inset 0 0 0 1px #dfe5df;
+    }
+
+    .icon-button:hover,
+    .tool-button:hover {
+      background: #edf4f2;
+    }
+
+    .icon-button.active,
+    .tool-button.active {
+      background: var(--accent);
+      color: white;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05);
+    }
+
+    .icon-button.danger {
+      color: #9a2b2b;
+    }
+
+    .icon-button.danger:hover {
+      background: #fde9e8;
+    }
+
+    .icon {
+      width: 24px;
+      height: 24px;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .leftbar {
+      grid-column: 1;
+      grid-row: 2;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border-right: 1px solid var(--line);
+      overflow-y: auto;
+      z-index: 3;
+    }
+
+    .divider {
+      width: 42px;
+      height: 1px;
+      background: var(--line);
+      margin: 4px 0;
+      flex: 0 0 auto;
+    }
+
+    .workspace {
+      grid-column: 2;
+      grid-row: 2;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      background: #eef1ed;
+    }
+
+    .canvas-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfa;
+      z-index: 2;
+    }
+
+    .control-stack {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-button {
+      min-height: 36px;
+      border-radius: 8px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 750;
+      box-shadow: inset 0 0 0 1px #dce4dd;
+    }
+
+    .tab-button.active {
+      background: var(--accent);
+      color: white;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .04);
+    }
+
+    .chip-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 8px;
+      padding: 0 12px;
+      background: #f0f3ef;
+      color: var(--ink);
+      box-shadow: inset 0 0 0 1px #dce4dd;
+      font-weight: 650;
+      font-size: 14px;
+    }
+
+    .chip.active {
+      background: #e2f0ee;
+      color: var(--accent-dark);
+      box-shadow: inset 0 0 0 2px #94c9c2;
+    }
+
+    .mode-controls {
+      display: contents;
+    }
+
+    .mode-controls[hidden],
+    .transform-panel[hidden] {
+      display: none;
+    }
+
+    .stage-wrap {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 14px;
+      position: relative;
+    }
+
+    canvas {
+      width: min(100%, calc((100vh - 160px) * 1.4), 1280px);
+      height: auto;
+      max-height: 100%;
+      aspect-ratio: 7 / 5;
+      background: white;
+      border-radius: 4px;
+      box-shadow: var(--shadow);
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .status {
+      position: absolute;
+      left: 24px;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .9);
+      color: var(--muted);
+      box-shadow: 0 8px 20px rgba(32, 43, 50, .08);
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    .sidepanel {
+      grid-column: 3;
+      grid-row: 2;
+      padding: 12px;
+      border-left: 1px solid var(--line);
+      background: #ffffff;
+      overflow: auto;
+      z-index: 3;
+    }
+
+    .panel-section {
+      padding: 12px 0 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-section:first-child {
+      padding-top: 0;
+    }
+
+    .panel-section:last-child {
+      border-bottom: 0;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin: 12px 0;
+    }
+
+    .field label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--ink);
+      font-weight: 650;
+      font-size: 14px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 42px;
+      border: 0;
+      border-radius: 8px;
+      padding: 4px;
+      background: #edf1ed;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .swatch {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .12);
+    }
+
+    .swatch.active {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .value-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .number-input {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid #d8e0da;
+      border-radius: 8px;
+      padding: 0 10px;
+      background: white;
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .wide-button {
+      min-height: 42px;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #f0f3ef;
+      box-shadow: inset 0 0 0 1px #dce4dd;
+      font-weight: 650;
+      text-align: center;
+    }
+
+    .wide-button:hover {
+      background: #e8efed;
+    }
+
+    .wide-button.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    .activity {
+      display: none;
+      padding: 10px;
+      border-radius: 8px;
+      background: #f3f7f6;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.35;
+      box-shadow: inset 0 0 0 1px #dce9e6;
+    }
+
+    .activity.show {
+      display: block;
+    }
+
+    select {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid #d8e0da;
+      border-radius: 8px;
+      background: white;
+      padding: 0 10px;
+      color: var(--ink);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #25313a;
+      color: white;
+      z-index: 20;
+      box-shadow: var(--shadow);
+      font-size: 14px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      :root {
+        --toolbar: 66px;
+      }
+
+      .app {
+        grid-template-columns: var(--toolbar) minmax(0, 1fr);
+        grid-template-rows: 62px minmax(0, 1fr) auto;
+      }
+
+      .sidepanel {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: repeat(4, minmax(170px, 1fr));
+        gap: 14px;
+        max-height: 34vh;
+      }
+
+      .panel-section {
+        border-bottom: 0;
+        border-right: 1px solid var(--line);
+        padding: 0 14px 0 0;
+      }
+
+      .panel-section:last-child {
+        border-right: 0;
+      }
+
+      .canvas-controls {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .control-stack {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 700px) {
+      body {
+        overflow: auto;
+      }
+
+      .app {
+        height: auto;
+        min-height: 100vh;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto minmax(360px, 56vh) auto;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+      }
+
+      .brand {
+        align-items: flex-start;
+      }
+
+      .subhead {
+        white-space: normal;
+      }
+
+      .top-actions {
+        gap: 6px;
+      }
+
+      .top-actions .icon-button {
+        width: 38px;
+        height: 38px;
+      }
+
+      .leftbar {
+        grid-row: 2;
+        grid-column: 1;
+        flex-direction: row;
+        justify-content: flex-start;
+        overflow-x: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 8px;
+      }
+
+      .divider {
+        width: 1px;
+        height: 38px;
+        margin: 0 2px;
+      }
+
+      .workspace {
+        grid-column: 1;
+        grid-row: 3;
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+
+      .stage-wrap {
+        padding: 12px;
+      }
+
+      canvas {
+        width: min(100%, 980px);
+        height: auto;
+      }
+
+      .sidepanel {
+        grid-row: 4;
+        grid-column: 1;
+        display: block;
+        max-height: none;
+      }
+
+      .panel-section {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 12px 0 16px;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      header,
+      .leftbar,
+      .sidepanel,
+      .canvas-controls,
+      .status,
+      .toast {
+        display: none !important;
+      }
+
+      .app,
+      .workspace,
+      .stage-wrap {
+        display: block;
+        height: auto;
+        padding: 0;
+        background: white;
+      }
+
+      canvas {
+        width: 100%;
+        height: auto;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M4 7c4 0 4 10 8 10"/><path d="M20 7c-4 0-4 10-8 10"/></svg>
+        </div>
+        <div>
+          <h1>Taller de Simetria</h1>
+          <div class="subhead">Dibujo sobre cuadricula para 5.º de Primaria</div>
+        </div>
+      </div>
+      <div class="top-actions" aria-label="Acciones principales">
+        <button class="icon-button" id="undoBtn" title="Deshacer" aria-label="Deshacer">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+        </button>
+        <button class="icon-button" id="redoBtn" title="Rehacer" aria-label="Rehacer">
+          <svg class="icon" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>
+        </button>
+        <button class="icon-button" id="pngBtn" title="Guardar PNG" aria-label="Guardar PNG">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+        </button>
+        <button class="icon-button" id="pdfBtn" title="Exportar PDF" aria-label="Exportar PDF">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/><path d="M9 18h3"/></svg>
+        </button>
+        <button class="icon-button" id="fullscreenBtn" title="Pantalla completa" aria-label="Pantalla completa">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="leftbar" aria-label="Herramientas">
+      <button class="tool-button active" data-tool="pencil" title="Lapiz" aria-label="Lapiz">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M18 2l4 4L8 20l-5 1 1-5z"/><path d="M14 6l4 4"/></svg>
+      </button>
+      <button class="tool-button" data-tool="line" title="Linea recta" aria-label="Linea recta">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5"/></svg>
+      </button>
+      <button class="tool-button" data-tool="rect" title="Rectangulo" aria-label="Rectangulo">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>
+      </button>
+      <button class="tool-button" data-tool="ellipse" title="Circulo o elipse" aria-label="Circulo o elipse">
+        <svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg>
+      </button>
+      <button class="tool-button" data-tool="triangle" title="Triangulo" aria-label="Triangulo">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 4 21 20H3z"/></svg>
+      </button>
+      <button class="tool-button" data-tool="polygon" title="Poligono" aria-label="Poligono">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M8 3h8l5 7-3 9H6l-3-9z"/></svg>
+      </button>
+      <div class="divider" aria-hidden="true"></div>
+      <button class="tool-button" data-tool="eraser" title="Goma de borrar" aria-label="Goma de borrar">
+        <svg class="icon" viewBox="0 0 24 24"><path d="m7 21-4-4L14 6l7 7-8 8z"/><path d="M14 21H7"/><path d="M10 10l7 7"/></svg>
+      </button>
+      <button class="tool-button" data-tool="fill" title="Cubo de relleno" aria-label="Cubo de relleno">
+        <svg class="icon" viewBox="0 0 24 24"><path d="m3 11 8-8 9 9-8 8z"/><path d="M3 11h17"/><path d="M19 16c1.4 1.3 2 2.4 2 3.2a2 2 0 0 1-4 0c0-.8.6-1.9 2-3.2z"/></svg>
+      </button>
+      <div class="divider" aria-hidden="true"></div>
+      <button class="tool-button" id="clearBtn" title="Borrar todo" aria-label="Borrar todo">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5"/><path d="M14 11v5"/></svg>
+      </button>
+    </nav>
+
+    <main class="workspace">
+      <div class="canvas-controls">
+        <div class="control-stack">
+          <div class="tabs" aria-label="Tipo de transformacion">
+            <button class="tab-button active" data-mode="symmetry">Simetria</button>
+            <button class="tab-button" data-mode="rotation">Rotaciones</button>
+            <button class="tab-button" data-mode="translation">Traslaciones</button>
+          </div>
+          <div class="chip-row">
+            <button class="chip active" id="modeFreeBtn">Libre</button>
+            <button class="chip" id="snapBtn">Ajustar a cuadricula</button>
+            <span class="mode-controls" data-mode-panel="symmetry">
+              <button class="chip" id="axisVBtn">Eje vertical</button>
+              <button class="chip" id="axisHBtn">Eje horizontal</button>
+              <button class="chip" id="symmetryBtn">Simetria en vivo</button>
+            </span>
+            <span class="mode-controls" data-mode-panel="rotation" hidden>
+              <button class="chip" id="rotationLiveBtn">Rotacion en vivo</button>
+              <button class="chip" id="rotationGuideBtn">Centro visible</button>
+            </span>
+            <span class="mode-controls" data-mode-panel="translation" hidden>
+              <button class="chip" id="translationLiveBtn">Traslacion en vivo</button>
+              <button class="chip" id="translationGuideBtn">Vector visible</button>
+            </span>
+          </div>
+        </div>
+        <div class="compact-row">
+          <button class="icon-button" id="zoomOutBtn" title="Alejar" aria-label="Alejar">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6"/><path d="m16 16 5 5"/></svg>
+          </button>
+          <button class="icon-button" id="zoomInBtn" title="Acercar" aria-label="Acercar">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6"/><path d="M11 8v6"/><path d="m16 16 5 5"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="board" width="1400" height="1000" aria-label="Area de dibujo sobre cuadricula"></canvas>
+        <div class="status" id="status">Herramienta: lapiz · Zoom 100%</div>
+      </div>
+    </main>
+
+    <aside class="sidepanel" aria-label="Opciones de dibujo">
+      <section class="panel-section">
+        <h2>Color y trazo</h2>
+        <div class="field">
+          <label for="colorPicker">Color <span id="colorText">#2f8f83</span></label>
+          <input id="colorPicker" type="color" value="#2f8f83">
+          <div class="swatches" id="swatches" aria-label="Colores rapidos"></div>
+        </div>
+        <div class="field">
+          <label for="sizeSlider">Grosor <span id="sizeText">6 px</span></label>
+          <input id="sizeSlider" type="range" min="1" max="36" value="6">
+        </div>
+        <div class="field">
+          <label for="opacitySlider">Opacidad <span id="opacityText">100%</span></label>
+          <input id="opacitySlider" type="range" min="10" max="100" value="100">
+        </div>
+      </section>
+
+      <section class="panel-section transform-panel" data-mode-panel="symmetry">
+        <h2>Simetria</h2>
+        <div class="button-grid">
+          <button class="wide-button" id="bothAxesBtn">Mostrar ambos ejes</button>
+          <button class="wide-button" id="reflectBtn">Reflejar dibujo</button>
+          <button class="wide-button" id="solutionBtn">Mostrar solucion</button>
+        </div>
+      </section>
+
+      <section class="panel-section transform-panel" data-mode-panel="rotation" hidden>
+        <h2>Rotaciones</h2>
+        <div class="field">
+          <label for="rotationAngle">Angulo <span id="rotationAngleText">90°</span></label>
+          <select id="rotationAngle"></select>
+        </div>
+        <div class="field">
+          <label for="rotationCustom">Escribir grados</label>
+          <input class="number-input" id="rotationCustom" type="number" min="-360" max="360" step="1" value="90">
+        </div>
+        <div class="field">
+          <label for="rotationSpeed">Velocidad <span id="rotationSpeedText">0°/s</span></label>
+          <input id="rotationSpeed" type="range" min="0" max="360" step="10" value="0">
+        </div>
+        <div class="button-grid">
+          <button class="wide-button" id="rotateBtn">Rotar dibujo</button>
+          <button class="wide-button" id="rotationSolutionBtn">Mostrar solucion</button>
+        </div>
+      </section>
+
+      <section class="panel-section transform-panel" data-mode-panel="translation" hidden>
+        <h2>Traslaciones</h2>
+        <div class="field">
+          <label>Desplazamiento <span id="translationText">4, 0</span></label>
+          <div class="value-grid">
+            <input class="number-input" id="translateX" type="number" min="-12" max="12" value="4" aria-label="Desplazamiento horizontal">
+            <input class="number-input" id="translateY" type="number" min="-12" max="12" value="0" aria-label="Desplazamiento vertical">
+            <button class="wide-button" id="resetTranslationBtn">Centrar</button>
+          </div>
+        </div>
+        <div class="button-grid">
+          <button class="wide-button" id="translateBtn">Trasladar dibujo</button>
+          <button class="wide-button" id="translationSolutionBtn">Mostrar solucion</button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2>Ayudas</h2>
+        <div class="button-grid">
+          <button class="wide-button" id="guidesBtn">Ayudas visuales</button>
+          <button class="wide-button" id="soundBtn">Sonidos</button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2>Plantillas</h2>
+        <div class="field">
+          <select id="templateSelect" aria-label="Elegir plantilla">
+            <option value="">Sin plantilla</option>
+            <option value="butterfly">Mariposa media</option>
+            <option value="castle">Castillo simetrico</option>
+            <option value="mandala">Mandala sencillo</option>
+            <option value="robot">Robot por completar</option>
+          </select>
+        </div>
+        <div class="button-grid">
+          <button class="wide-button" id="loadTemplateBtn">Cargar</button>
+          <button class="wide-button" id="clearTemplateBtn">Quitar</button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2>Actividad</h2>
+        <div class="field">
+          <select id="activitySelect" aria-label="Elegir actividad">
+            <option value="1">Completa la figura usando el eje vertical.</option>
+            <option value="2">Crea un mosaico con al menos tres figuras geometricas.</option>
+            <option value="3">Dibuja una inicial y observa su reflejo horizontal.</option>
+            <option value="4">Disena una mascara simetrica y colorea cada zona.</option>
+            <option value="5">Crea una figura y girala 90 grados.</option>
+            <option value="6">Dibuja un motivo y trasladalo por la cuadricula.</option>
+          </select>
+        </div>
+        <div class="activity show" id="activityBox"></div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("board");
+      const ctx = canvas.getContext("2d");
+      const stageWrap = document.getElementById("stageWrap");
+      const toast = document.getElementById("toast");
+      const status = document.getElementById("status");
+
+      // Estado unico de la aplicacion: herramientas, lienzo, historial y ayudas.
+      const state = {
+        mode: "symmetry",
+        tool: "pencil",
+        color: "#2f8f83",
+        size: 6,
+        opacity: 1,
+        snap: false,
+        symmetryLive: false,
+        axisV: false,
+        axisH: false,
+        axes: {
+          v: { x: 700, y: 500, angle: Math.PI / 2 },
+          h: { x: 700, y: 500, angle: 0 }
+        },
+        axisDrag: null,
+        rotationLive: false,
+        rotationGuides: false,
+        rotationAngle: 90,
+        rotationSpeed: 0,
+        rotationStartedAt: performance.now(),
+        translationLive: false,
+        translationGuides: false,
+        translateX: 4,
+        translateY: 0,
+        guides: false,
+        sound: false,
+        solution: false,
+        zoom: 1,
+        grid: 40,
+        drawing: false,
+        start: null,
+        current: null,
+        draft: null,
+        shapes: [],
+        redo: [],
+        template: [],
+        audio: null,
+        animationFrame: null
+      };
+
+      const toolNames = {
+        pencil: "lapiz",
+        line: "linea",
+        rect: "rectangulo",
+        ellipse: "elipse",
+        triangle: "triangulo",
+        polygon: "poligono",
+        eraser: "goma",
+        fill: "relleno"
+      };
+
+      const colors = ["#25313a", "#2f8f83", "#286aa6", "#d95b58", "#f2b84b", "#8a5fbf", "#ffffff", "#95a0a8", "#51b6a6", "#7aa7d6", "#f08a79", "#ffd36b"];
+
+      // Plantillas ligeras para iniciar actividades sin depender de archivos externos.
+      const templates = {
+        butterfly: [
+          { type: "line", points: [{x: 700, y: 260}, {x: 610, y: 390}], color: "#6d7880", size: 4, opacity: .45, template: true },
+          { type: "ellipse", start: {x: 430, y: 260}, end: {x: 650, y: 500}, color: "#6d7880", size: 4, opacity: .45, template: true },
+          { type: "ellipse", start: {x: 500, y: 500}, end: {x: 675, y: 720}, color: "#6d7880", size: 4, opacity: .45, template: true },
+          { type: "line", points: [{x: 700, y: 260}, {x: 760, y: 190}], color: "#6d7880", size: 4, opacity: .45, template: true }
+        ],
+        castle: [
+          { type: "rect", start: {x: 430, y: 460}, end: {x: 620, y: 760}, color: "#6d7880", size: 4, opacity: .45, template: true },
+          { type: "rect", start: {x: 540, y: 330}, end: {x: 700, y: 760}, color: "#6d7880", size: 4, opacity: .45, template: true },
+          { type: "triangle", start: {x: 430, y: 300}, end: {x: 620, y: 460}, color: "#6d7880", size: 4, opacity: .45, template: true },
+          { type: "line", points: [{x: 540, y: 330}, {x: 590, y: 260}], color: "#6d7880", size: 4, opacity: .45, template: true }
+        ],
+        mandala: [
+          { type: "ellipse", start: {x: 560, y: 360}, end: {x: 840, y: 640}, color: "#6d7880", size: 4, opacity: .45, template: true },
+          { type: "ellipse", start: {x: 620, y: 420}, end: {x: 780, y: 580}, color: "#6d7880", size: 4, opacity: .45, template: true },
+          { type: "line", points: [{x: 700, y: 320}, {x: 700, y: 680}], color: "#6d7880", size: 4, opacity: .45, template: true },
+          { type: "line", points: [{x: 520, y: 500}, {x: 880, y: 500}], color: "#6d7880", size: 4, opacity: .45, template: true }
+        ],
+        robot: [
+          { type: "rect", start: {x: 540, y: 260}, end: {x: 700, y: 420}, color: "#6d7880", size: 4, opacity: .45, template: true },
+          { type: "rect", start: {x: 500, y: 420}, end: {x: 700, y: 660}, color: "#6d7880", size: 4, opacity: .45, template: true },
+          { type: "ellipse", start: {x: 575, y: 315}, end: {x: 620, y: 360}, color: "#6d7880", size: 4, opacity: .45, template: true },
+          { type: "line", points: [{x: 500, y: 500}, {x: 420, y: 590}], color: "#6d7880", size: 4, opacity: .45, template: true }
+        ]
+      };
+
+      const activityTexts = [
+        "Completa la mitad que falta. Observa la distancia de cada punto hasta el eje y copia esa distancia al otro lado.",
+        "Construye un mosaico. Combina rectangulos, triangulos y circulos, y prueba el ajuste a cuadricula.",
+        "Dibuja una inicial grande. Activa el eje horizontal para comprobar que letras mantienen o cambian su forma.",
+        "Disena una mascara. Usa ambos ejes para crear equilibrio y despues colorea zonas con el cubo de relleno.",
+        "Entra en Rotaciones, elige 90° y observa como cambia la posicion de tu figura alrededor del centro de giro.",
+        "Entra en Traslaciones, cambia los pasos horizontal y vertical, y comprueba que la figura conserva forma y tamano."
+      ];
+
+      function iconData(type) {
+        return document.querySelector(`[data-tool="${type}"]`);
+      }
+
+      function setup() {
+        document.querySelectorAll(".tool-button[data-tool]").forEach(btn => {
+          btn.addEventListener("click", () => setTool(btn.dataset.tool));
+        });
+        document.querySelectorAll(".tab-button").forEach(btn => {
+          btn.addEventListener("click", () => setMode(btn.dataset.mode));
+        });
+
+        document.getElementById("colorPicker").addEventListener("input", event => setColor(event.target.value));
+        document.getElementById("sizeSlider").addEventListener("input", event => {
+          state.size = Number(event.target.value);
+          document.getElementById("sizeText").textContent = `${state.size} px`;
+          render();
+        });
+        document.getElementById("opacitySlider").addEventListener("input", event => {
+          state.opacity = Number(event.target.value) / 100;
+          document.getElementById("opacityText").textContent = `${Math.round(state.opacity * 100)}%`;
+          render();
+        });
+
+        document.getElementById("snapBtn").addEventListener("click", toggleSnap);
+        document.getElementById("modeFreeBtn").addEventListener("click", () => {
+          state.snap = false;
+          syncButtons();
+          updateStatus();
+        });
+        document.getElementById("axisVBtn").addEventListener("click", () => toggle("axisV", "Eje vertical"));
+        document.getElementById("axisHBtn").addEventListener("click", () => toggle("axisH", "Eje horizontal"));
+        document.getElementById("bothAxesBtn").addEventListener("click", toggleBothAxes);
+        document.getElementById("symmetryBtn").addEventListener("click", () => toggle("symmetryLive", "Simetria en vivo"));
+        document.getElementById("rotationLiveBtn").addEventListener("click", () => toggle("rotationLive", "Rotacion en vivo"));
+        document.getElementById("rotationGuideBtn").addEventListener("click", () => toggle("rotationGuides", "Centro visible"));
+        document.getElementById("translationLiveBtn").addEventListener("click", () => toggle("translationLive", "Traslacion en vivo"));
+        document.getElementById("translationGuideBtn").addEventListener("click", () => toggle("translationGuides", "Vector visible"));
+        document.getElementById("guidesBtn").addEventListener("click", () => toggle("guides", "Ayudas visuales"));
+        document.getElementById("soundBtn").addEventListener("click", () => toggle("sound", "Sonidos"));
+        document.getElementById("solutionBtn").addEventListener("click", () => toggle("solution", "Solucion simetrica"));
+        document.getElementById("rotationSolutionBtn").addEventListener("click", () => toggle("solution", "Solucion de rotacion"));
+        document.getElementById("translationSolutionBtn").addEventListener("click", () => toggle("solution", "Solucion de traslacion"));
+        document.getElementById("reflectBtn").addEventListener("click", reflectExisting);
+        document.getElementById("rotateBtn").addEventListener("click", rotateExisting);
+        document.getElementById("translateBtn").addEventListener("click", translateExisting);
+        document.getElementById("resetTranslationBtn").addEventListener("click", () => {
+          state.translateX = 4;
+          state.translateY = 0;
+          syncTransformInputs();
+          render();
+        });
+        document.getElementById("rotationAngle").addEventListener("change", event => {
+          state.rotationAngle = Number(event.target.value);
+          state.rotationStartedAt = performance.now();
+          syncTransformInputs();
+          render();
+        });
+        document.getElementById("rotationCustom").addEventListener("input", event => {
+          state.rotationAngle = clamp(Number(event.target.value || 0), -360, 360);
+          state.rotationStartedAt = performance.now();
+          syncTransformInputs();
+          render();
+        });
+        document.getElementById("rotationSpeed").addEventListener("input", event => {
+          state.rotationSpeed = Number(event.target.value);
+          state.rotationStartedAt = performance.now();
+          syncTransformInputs();
+          render();
+        });
+        document.getElementById("translateX").addEventListener("input", updateTranslation);
+        document.getElementById("translateY").addEventListener("input", updateTranslation);
+        document.getElementById("clearBtn").addEventListener("click", clearAll);
+        document.getElementById("undoBtn").addEventListener("click", undo);
+        document.getElementById("redoBtn").addEventListener("click", redo);
+        document.getElementById("pngBtn").addEventListener("click", exportPng);
+        document.getElementById("pdfBtn").addEventListener("click", exportPdf);
+        document.getElementById("zoomInBtn").addEventListener("click", () => setZoom(state.zoom + .12));
+        document.getElementById("zoomOutBtn").addEventListener("click", () => setZoom(state.zoom - .12));
+        document.getElementById("fullscreenBtn").addEventListener("click", fullscreen);
+        document.getElementById("loadTemplateBtn").addEventListener("click", loadTemplate);
+        document.getElementById("clearTemplateBtn").addEventListener("click", () => {
+          state.template = [];
+          render();
+          notice("Plantilla quitada");
+        });
+        document.getElementById("activitySelect").addEventListener("change", updateActivity);
+
+        canvas.addEventListener("pointerdown", pointerDown);
+        canvas.addEventListener("pointermove", pointerMove);
+        window.addEventListener("pointerup", pointerUp);
+        window.addEventListener("resize", render);
+        window.addEventListener("keydown", shortcuts);
+
+        createSwatches();
+        populateRotationOptions();
+        updateActivity();
+        syncPanels();
+        syncTransformInputs();
+        syncButtons();
+        render();
+      }
+
+      function createSwatches() {
+        const wrap = document.getElementById("swatches");
+        colors.forEach(color => {
+          const btn = document.createElement("button");
+          btn.className = "swatch";
+          btn.style.background = color;
+          btn.title = color;
+          btn.setAttribute("aria-label", `Color ${color}`);
+          btn.addEventListener("click", () => setColor(color));
+          wrap.appendChild(btn);
+        });
+        syncSwatches();
+      }
+
+      function populateRotationOptions() {
+        const select = document.getElementById("rotationAngle");
+        select.innerHTML = "";
+        for (let angle = 10; angle <= 360; angle += 10) {
+          const option = document.createElement("option");
+          option.value = String(angle);
+          option.textContent = `${angle}°`;
+          select.appendChild(option);
+        }
+      }
+
+      function setTool(tool) {
+        state.tool = tool;
+        document.querySelectorAll(".tool-button[data-tool]").forEach(btn => btn.classList.toggle("active", btn.dataset.tool === tool));
+        updateStatus();
+        beep(320, .025);
+      }
+
+      function setColor(color) {
+        state.color = color;
+        document.getElementById("colorPicker").value = color;
+        document.getElementById("colorText").textContent = color.toUpperCase();
+        syncSwatches();
+      }
+
+      function syncSwatches() {
+        document.querySelectorAll(".swatch").forEach(btn => {
+          btn.classList.toggle("active", normalizeColor(btn.title) === normalizeColor(state.color));
+        });
+      }
+
+      function normalizeColor(color) {
+        return color.toLowerCase();
+      }
+
+      function toggleSnap() {
+        state.snap = !state.snap;
+        syncButtons();
+        updateStatus();
+      }
+
+      function toggle(key, label) {
+        state[key] = !state[key];
+        syncButtons();
+        render();
+        notice(`${label}: ${state[key] ? "activado" : "desactivado"}`);
+      }
+
+      function toggleBothAxes() {
+        const next = !(state.axisV && state.axisH);
+        state.axisV = next;
+        state.axisH = next;
+        syncButtons();
+        render();
+        notice(next ? "Ejes activados" : "Ejes desactivados");
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        state.solution = false;
+        syncPanels();
+        syncButtons();
+        render();
+        notice(modeLabel(mode));
+      }
+
+      function modeLabel(mode) {
+        if (mode === "rotation") return "Rotaciones";
+        if (mode === "translation") return "Traslaciones";
+        return "Simetria";
+      }
+
+      function syncPanels() {
+        document.querySelectorAll(".tab-button").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.mode === state.mode);
+        });
+        document.querySelectorAll("[data-mode-panel]").forEach(panel => {
+          panel.hidden = panel.dataset.modePanel !== state.mode;
+        });
+      }
+
+      function syncButtons() {
+        document.getElementById("snapBtn").classList.toggle("active", state.snap);
+        document.getElementById("modeFreeBtn").classList.toggle("active", !state.snap);
+        document.getElementById("axisVBtn").classList.toggle("active", state.axisV);
+        document.getElementById("axisHBtn").classList.toggle("active", state.axisH);
+        document.getElementById("bothAxesBtn").classList.toggle("active", state.axisV && state.axisH);
+        document.getElementById("symmetryBtn").classList.toggle("active", state.symmetryLive);
+        document.getElementById("rotationLiveBtn").classList.toggle("active", state.rotationLive);
+        document.getElementById("rotationGuideBtn").classList.toggle("active", state.rotationGuides);
+        document.getElementById("translationLiveBtn").classList.toggle("active", state.translationLive);
+        document.getElementById("translationGuideBtn").classList.toggle("active", state.translationGuides);
+        document.getElementById("guidesBtn").classList.toggle("active", state.guides);
+        document.getElementById("soundBtn").classList.toggle("active", state.sound);
+        document.getElementById("solutionBtn").classList.toggle("active", state.solution);
+        document.getElementById("rotationSolutionBtn").classList.toggle("active", state.solution);
+        document.getElementById("translationSolutionBtn").classList.toggle("active", state.solution);
+      }
+
+      function updateStatus() {
+        status.textContent = `${modeLabel(state.mode)} · Herramienta: ${toolNames[state.tool]} · ${state.snap ? "ajuste a cuadricula" : "modo libre"} · Zoom ${Math.round(state.zoom * 100)}%`;
+      }
+
+      function syncTransformInputs() {
+        const select = document.getElementById("rotationAngle");
+        if ([...select.options].some(option => Number(option.value) === state.rotationAngle)) {
+          select.value = String(state.rotationAngle);
+        }
+        document.getElementById("rotationCustom").value = state.rotationAngle;
+        document.getElementById("rotationAngleText").textContent = `${state.rotationAngle}°`;
+        document.getElementById("rotationSpeed").value = state.rotationSpeed;
+        document.getElementById("rotationSpeedText").textContent = `${state.rotationSpeed}°/s`;
+        document.getElementById("translateX").value = state.translateX;
+        document.getElementById("translateY").value = state.translateY;
+        document.getElementById("translationText").textContent = `${state.translateX}, ${state.translateY}`;
+      }
+
+      function updateTranslation() {
+        state.translateX = clamp(Number(document.getElementById("translateX").value || 0), -12, 12);
+        state.translateY = clamp(Number(document.getElementById("translateY").value || 0), -12, 12);
+        syncTransformInputs();
+        render();
+      }
+
+      function updateActivity() {
+        const i = Number(document.getElementById("activitySelect").value) - 1;
+        document.getElementById("activityBox").textContent = activityTexts[i];
+      }
+
+      function getPoint(event, useSnap = true) {
+        const rect = canvas.getBoundingClientRect();
+        const x = (event.clientX - rect.left) * (canvas.width / rect.width);
+        const y = (event.clientY - rect.top) * (canvas.height / rect.height);
+        const point = { x: clamp(x, 0, canvas.width), y: clamp(y, 0, canvas.height) };
+        return useSnap ? snapPoint(point) : point;
+      }
+
+      function snapPoint(point) {
+        if (!state.snap) return point;
+        const g = state.grid;
+        return {
+          x: Math.round(point.x / g) * g,
+          y: Math.round(point.y / g) * g
+        };
+      }
+
+      function pointerDown(event) {
+        canvas.setPointerCapture(event.pointerId);
+        const rawPoint = getPoint(event, false);
+        state.axisDrag = getAxisHit(rawPoint);
+        if (state.axisDrag) {
+          state.drawing = false;
+          render();
+          return;
+        }
+        state.drawing = true;
+        state.start = getPoint(event);
+        state.current = state.start;
+        state.draft = makeDraft(state.start, state.start);
+        if (state.tool === "fill") {
+          addShape({ type: "fill", start: state.start, color: state.color, opacity: state.opacity });
+          state.drawing = false;
+          state.draft = null;
+        }
+        render();
+      }
+
+      function pointerMove(event) {
+        if (state.axisDrag) {
+          moveAxis(getPoint(event, false));
+          render();
+          return;
+        }
+        if (!state.drawing) return;
+        const point = getPoint(event);
+        state.current = point;
+        if (state.tool === "pencil" || state.tool === "eraser") {
+          const last = state.draft.points[state.draft.points.length - 1];
+          if (!last || distance(last, point) > 2) state.draft.points.push(point);
+        } else {
+          state.draft = makeDraft(state.start, point);
+        }
+        render();
+      }
+
+      function pointerUp() {
+        if (state.axisDrag) {
+          state.axisDrag = null;
+          render();
+          return;
+        }
+        if (!state.drawing || !state.draft) return;
+        state.drawing = false;
+        if (isMeaningful(state.draft)) {
+          addShape(state.draft);
+          beep(440, .035);
+        }
+        state.draft = null;
+        render();
+      }
+
+      function makeDraft(start, end) {
+        const common = {
+          type: state.tool,
+          color: state.tool === "eraser" ? "#ffffff" : state.color,
+          size: state.tool === "eraser" ? Math.max(14, state.size * 1.8) : state.size,
+          opacity: state.opacity
+        };
+        if (state.tool === "pencil" || state.tool === "eraser") return { ...common, points: [start] };
+        if (state.tool === "line") return { ...common, points: [start, end] };
+        return { ...common, start, end };
+      }
+
+      function isMeaningful(shape) {
+        if (shape.points) return shape.points.length > 1 && distance(shape.points[0], shape.points[shape.points.length - 1]) > 2;
+        return distance(shape.start, shape.end) > 4;
+      }
+
+      function addShape(shape) {
+        const next = [clone(shape)];
+        if (isLiveTransform()) next.push(...transformedCopies(shape));
+        const batch = `${Date.now()}-${Math.random()}`;
+        next.forEach(item => item.batch = batch);
+        state.shapes.push(...next);
+        state.redo = [];
+      }
+
+      function undo() {
+        const item = state.shapes.pop();
+        if (item) {
+          const group = [item];
+          while (item.batch && state.shapes.length && state.shapes[state.shapes.length - 1].batch === item.batch) {
+            group.push(state.shapes.pop());
+          }
+          state.redo.push(group.reverse());
+          render();
+          notice("Ultimo paso deshecho");
+        }
+      }
+
+      function redo() {
+        const group = state.redo.pop();
+        if (group) {
+          state.shapes.push(...(Array.isArray(group) ? group : [group]));
+          render();
+          notice("Paso rehecho");
+        }
+      }
+
+      function clearAll() {
+        if (!state.shapes.length) return;
+        state.redo = state.shapes.splice(0);
+        render();
+        notice("Dibujo borrado");
+      }
+
+      function reflectExisting() {
+        if (!state.axisV && !state.axisH) {
+          notice("Activa al menos un eje");
+          return;
+        }
+        const reflected = state.shapes.flatMap(shape => reflectedCopies(shape));
+        state.shapes.push(...reflected);
+        state.redo = [];
+        render();
+        notice("Dibujo reflejado");
+      }
+
+      function rotateExisting() {
+        const rotated = state.shapes.map(shape => rotateShape(shape, state.rotationAngle));
+        state.shapes.push(...rotated);
+        state.redo = [];
+        render();
+        notice(`Dibujo rotado ${state.rotationAngle}°`);
+      }
+
+      function translateExisting() {
+        const translated = state.shapes.map(shape => translateShape(shape, translationOffset()));
+        state.shapes.push(...translated);
+        state.redo = [];
+        render();
+        notice("Dibujo trasladado");
+      }
+
+      function reflectedCopies(shape) {
+        const copies = [];
+        if (state.axisV) copies.push(reflectShape(shape, state.axes.v));
+        if (state.axisH) copies.push(reflectShape(shape, state.axes.h));
+        if (state.axisV && state.axisH) copies.push(reflectShape(reflectShape(shape, state.axes.v), state.axes.h));
+        return copies;
+      }
+
+      function isLiveTransform() {
+        if (state.mode === "symmetry") return state.symmetryLive;
+        if (state.mode === "rotation") return state.rotationLive;
+        if (state.mode === "translation") return state.translationLive;
+        return false;
+      }
+
+      function transformedCopies(shape) {
+        if (state.mode === "symmetry") return reflectedCopies(shape);
+        if (state.mode === "rotation") return [rotateShape(shape, liveRotationAngle())];
+        if (state.mode === "translation") return [translateShape(shape, translationOffset())];
+        return [];
+      }
+
+      // Repinta todo desde el modelo de datos; asi deshacer, rehacer y exportar son estables.
+      function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawPaper();
+        state.template.forEach(shape => drawShape(shape));
+        state.shapes.forEach(shape => drawShape(shape));
+        if (state.mode === "rotation" && state.rotationLive && !state.solution && !state.draft) drawRotationLivePreview();
+        if (state.solution) drawSolution();
+        if (state.draft) drawWithTransforms(state.draft, true);
+        drawGuides();
+        updateStatus();
+        updateAnimation();
+      }
+
+      function drawPaper() {
+        ctx.save();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const g = state.grid;
+        for (let x = 0; x <= canvas.width; x += g) {
+          drawGridLine(x, 0, x, canvas.height, x % (g * 5) === 0);
+        }
+        for (let y = 0; y <= canvas.height; y += g) {
+          drawGridLine(0, y, canvas.width, y, y % (g * 5) === 0);
+        }
+        ctx.restore();
+      }
+
+      function drawGridLine(x1, y1, x2, y2, strong) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = strong ? "#c5d2ce" : "#e8eeeb";
+        ctx.lineWidth = strong ? 1.2 : .8;
+        ctx.stroke();
+      }
+
+      function drawGuides() {
+        ctx.save();
+        if (state.mode === "symmetry" && state.axisV) {
+          drawAxis("v", "rgba(217, 91, 88, .88)", "eje vertical");
+        }
+        if (state.mode === "symmetry" && state.axisH) {
+          drawAxis("h", "rgba(40, 106, 166, .88)", "eje horizontal");
+        }
+        if (state.mode === "rotation" && state.rotationGuides) drawRotationGuide();
+        if (state.mode === "translation" && state.translationGuides) drawTranslationGuide();
+        ctx.restore();
+      }
+
+      function drawWithTransforms(shape, includeOriginal) {
+        if (includeOriginal) drawShape(shape);
+        if (!isLiveTransform() && includeOriginal) return;
+        transformedCopies(shape).forEach(copy => drawShape(copy));
+      }
+
+      function drawShape(shape) {
+        ctx.save();
+        ctx.globalAlpha = shape.opacity ?? 1;
+        ctx.lineWidth = shape.size ?? 4;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = shape.color;
+        ctx.fillStyle = shape.color;
+
+        if (shape.type === "pencil" || shape.type === "eraser") drawPath(shape.points);
+        if (shape.type === "line") drawPath(shape.points);
+        if (shape.type === "rect") drawRect(shape);
+        if (shape.type === "ellipse") drawEllipse(shape);
+        if (shape.type === "triangle") drawTriangle(shape);
+        if (shape.type === "polygon") drawPolygon(shape);
+        if (shape.type === "fill") drawFill(shape);
+        ctx.restore();
+      }
+
+      function drawPath(points) {
+        if (!points || !points.length) return;
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+        ctx.stroke();
+      }
+
+      function drawRect(shape) {
+        const box = boxFrom(shape.start, shape.end);
+        ctx.strokeRect(box.x, box.y, box.w, box.h);
+      }
+
+      function drawEllipse(shape) {
+        const box = boxFrom(shape.start, shape.end);
+        ctx.beginPath();
+        ctx.ellipse(box.x + box.w / 2, box.y + box.h / 2, Math.abs(box.w / 2), Math.abs(box.h / 2), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      function drawTriangle(shape) {
+        const box = boxFrom(shape.start, shape.end);
+        ctx.beginPath();
+        ctx.moveTo(box.x + box.w / 2, box.y);
+        ctx.lineTo(box.x + box.w, box.y + box.h);
+        ctx.lineTo(box.x, box.y + box.h);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      function drawPolygon(shape) {
+        const box = boxFrom(shape.start, shape.end);
+        const cx = box.x + box.w / 2;
+        const cy = box.y + box.h / 2;
+        const rx = Math.abs(box.w / 2);
+        const ry = Math.abs(box.h / 2);
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = -Math.PI / 2 + i * Math.PI / 3;
+          const x = cx + Math.cos(a) * rx;
+          const y = cy + Math.sin(a) * ry;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      function drawFill(shape) {
+        const g = state.grid;
+        const x = Math.floor(shape.start.x / g) * g;
+        const y = Math.floor(shape.start.y / g) * g;
+        ctx.fillRect(x, y, g, g);
+      }
+
+      function drawSolution() {
+        ctx.save();
+        state.shapes.forEach(shape => {
+          transformedCopies({ ...shape, color: "#111111", opacity: .16, size: (shape.size || 4) + 2 }).forEach(copy => drawShape(copy));
+        });
+        ctx.restore();
+      }
+
+      function drawRotationLivePreview() {
+        ctx.save();
+        state.shapes.forEach(shape => {
+          drawShape({ ...rotateShape(shape, liveRotationAngle()), opacity: .32 });
+        });
+        ctx.restore();
+      }
+
+      function boxFrom(a, b) {
+        return {
+          x: Math.min(a.x, b.x),
+          y: Math.min(a.y, b.y),
+          w: Math.abs(a.x - b.x),
+          h: Math.abs(a.y - b.y)
+        };
+      }
+
+      // Refleja cualquier figura respecto a un eje que puede moverse y girarse.
+      function reflectShape(shape, axis) {
+        const copy = clone(shape);
+        const cos = Math.cos(axis.angle);
+        const sin = Math.sin(axis.angle);
+        const reflectPoint = point => {
+          const dx = point.x - axis.x;
+          const dy = point.y - axis.y;
+          const along = dx * cos + dy * sin;
+          const across = -dx * sin + dy * cos;
+          return {
+            x: axis.x + along * cos + across * sin,
+            y: axis.y + along * sin - across * cos
+          };
+        };
+
+        if (copy.points) copy.points = copy.points.map(reflectPoint);
+        if (copy.start) copy.start = reflectPoint(copy.start);
+        if (copy.end) copy.end = reflectPoint(copy.end);
+        return copy;
+      }
+
+      function drawAxis(key, color, label) {
+        const axis = state.axes[key];
+        const length = Math.hypot(canvas.width, canvas.height);
+        const dx = Math.cos(axis.angle);
+        const dy = Math.sin(axis.angle);
+        const x1 = axis.x - dx * length;
+        const y1 = axis.y - dy * length;
+        const x2 = axis.x + dx * length;
+        const y2 = axis.y + dy * length;
+        const hx = axis.x + dx * 120;
+        const hy = axis.y + dy * 120;
+
+        ctx.save();
+        ctx.setLineDash([14, 12]);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(axis.x, axis.y, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(hx, hy, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = "700 18px system-ui, sans-serif";
+        ctx.fillStyle = "rgba(37, 49, 58, .75)";
+        ctx.fillText(label, axis.x + 14, axis.y - 14);
+        ctx.restore();
+      }
+
+      function getAxisHit(point) {
+        if (state.mode !== "symmetry") return null;
+        const active = [];
+        if (state.axisV) active.push("v");
+        if (state.axisH) active.push("h");
+        for (const key of active) {
+          const axis = state.axes[key];
+          const handle = {
+            x: axis.x + Math.cos(axis.angle) * 120,
+            y: axis.y + Math.sin(axis.angle) * 120
+          };
+          if (distance(point, handle) < 22) return { key, mode: "rotate" };
+          if (distance(point, axis) < 22 || distancePointToAxis(point, axis) < 14) {
+            return { key, mode: "move", last: point };
+          }
+        }
+        return null;
+      }
+
+      function moveAxis(point) {
+        const drag = state.axisDrag;
+        const axis = state.axes[drag.key];
+        if (drag.mode === "rotate") {
+          axis.angle = Math.atan2(point.y - axis.y, point.x - axis.x);
+          return;
+        }
+        axis.x = clamp(axis.x + point.x - drag.last.x, 0, canvas.width);
+        axis.y = clamp(axis.y + point.y - drag.last.y, 0, canvas.height);
+        drag.last = point;
+      }
+
+      function distancePointToAxis(point, axis) {
+        const dx = point.x - axis.x;
+        const dy = point.y - axis.y;
+        return Math.abs(-Math.sin(axis.angle) * dx + Math.cos(axis.angle) * dy);
+      }
+
+      function rotateShape(shape, degrees) {
+        const copy = clone(shape);
+        const center = { x: canvas.width / 2, y: canvas.height / 2 };
+        const angle = degrees * Math.PI / 180;
+        const rotatePoint = point => {
+          const dx = point.x - center.x;
+          const dy = point.y - center.y;
+          return {
+            x: center.x + dx * Math.cos(angle) - dy * Math.sin(angle),
+            y: center.y + dx * Math.sin(angle) + dy * Math.cos(angle)
+          };
+        };
+        if (copy.points) copy.points = copy.points.map(rotatePoint);
+        if (copy.start) copy.start = rotatePoint(copy.start);
+        if (copy.end) copy.end = rotatePoint(copy.end);
+        return copy;
+      }
+
+      function liveRotationAngle() {
+        if (state.rotationSpeed <= 0) return state.rotationAngle;
+        const elapsed = (performance.now() - state.rotationStartedAt) / 1000;
+        return normalizeDegrees(state.rotationAngle + elapsed * state.rotationSpeed);
+      }
+
+      function updateAnimation() {
+        if (state.mode === "rotation" && state.rotationSpeed > 0 && (state.rotationLive || state.solution)) {
+          if (!state.animationFrame) {
+            state.animationFrame = requestAnimationFrame(() => {
+              state.animationFrame = null;
+              render();
+            });
+          }
+        }
+      }
+
+      function normalizeDegrees(value) {
+        const normalized = value % 360;
+        return normalized < 0 ? normalized + 360 : normalized;
+      }
+
+      function translateShape(shape, offset) {
+        const copy = clone(shape);
+        const movePoint = point => ({ x: point.x + offset.x, y: point.y + offset.y });
+        if (copy.points) copy.points = copy.points.map(movePoint);
+        if (copy.start) copy.start = movePoint(copy.start);
+        if (copy.end) copy.end = movePoint(copy.end);
+        return copy;
+      }
+
+      function translationOffset() {
+        return {
+          x: state.translateX * state.grid,
+          y: state.translateY * state.grid
+        };
+      }
+
+      function drawRotationGuide() {
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        ctx.save();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = "rgba(242, 184, 75, .9)";
+        ctx.fillStyle = "rgba(242, 184, 75, .95)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 58, -Math.PI / 2, -Math.PI / 2 + state.rotationAngle * Math.PI / 180);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = "700 18px system-ui, sans-serif";
+        ctx.fillStyle = "rgba(37, 49, 58, .75)";
+        ctx.fillText(`centro de giro · ${state.rotationAngle}°`, cx + 14, cy - 14);
+        ctx.restore();
+      }
+
+      function drawTranslationGuide() {
+        const offset = translationOffset();
+        const start = { x: canvas.width / 2 - offset.x / 2, y: canvas.height / 2 - offset.y / 2 };
+        const end = { x: start.x + offset.x, y: start.y + offset.y };
+        ctx.save();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = "rgba(40, 106, 166, .9)";
+        ctx.fillStyle = "rgba(40, 106, 166, .9)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(start.x, start.y);
+        ctx.lineTo(end.x, end.y);
+        ctx.stroke();
+        const angle = Math.atan2(end.y - start.y, end.x - start.x);
+        ctx.beginPath();
+        ctx.moveTo(end.x, end.y);
+        ctx.lineTo(end.x - Math.cos(angle - .45) * 18, end.y - Math.sin(angle - .45) * 18);
+        ctx.lineTo(end.x - Math.cos(angle + .45) * 18, end.y - Math.sin(angle + .45) * 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.font = "700 18px system-ui, sans-serif";
+        ctx.fillStyle = "rgba(37, 49, 58, .75)";
+        ctx.fillText(`vector ${state.translateX}, ${state.translateY}`, end.x + 12, end.y - 12);
+        ctx.restore();
+      }
+
+      function loadTemplate() {
+        const key = document.getElementById("templateSelect").value;
+        state.template = key ? clone(templates[key]) : [];
+        render();
+        notice(key ? "Plantilla cargada" : "Elige una plantilla");
+      }
+
+      function setZoom(value) {
+        state.zoom = clamp(value, .55, 1.7);
+        canvas.style.width = `min(${Math.round(1280 * state.zoom)}px, 100%, calc((100vh - 160px) * 1.4))`;
+        updateStatus();
+        render();
+      }
+
+      function exportCanvas(includeGuides = true) {
+        const temp = document.createElement("canvas");
+        temp.width = canvas.width;
+        temp.height = canvas.height;
+        const original = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        if (!includeGuides) {
+          const wasGuides = state.guides;
+          state.guides = false;
+          render();
+          temp.getContext("2d").drawImage(canvas, 0, 0);
+          state.guides = wasGuides;
+          ctx.putImageData(original, 0, 0);
+          render();
+        } else {
+          temp.getContext("2d").drawImage(canvas, 0, 0);
+        }
+        return temp;
+      }
+
+      function exportPng() {
+        const out = exportCanvas(true);
+        const link = document.createElement("a");
+        link.download = "taller-simetria.png";
+        link.href = out.toDataURL("image/png");
+        link.click();
+        notice("PNG preparado");
+      }
+
+      function exportPdf() {
+        const dataUrl = exportCanvas(true).toDataURL("image/png");
+        const win = window.open("", "_blank");
+        if (!win) {
+          notice("Permite ventanas emergentes para crear el PDF");
+          return;
+        }
+        win.document.write(`<!doctype html><html><head><title>Taller de Simetria PDF</title><style>
+          @page{size:landscape;margin:12mm}
+          body{margin:0;display:grid;place-items:center;min-height:100vh;font-family:system-ui,sans-serif}
+          img{max-width:100%;max-height:92vh}
+          .hint{position:fixed;top:8px;left:8px;font-size:12px;color:#555}
+          @media print{.hint{display:none}body{min-height:auto}img{max-height:100vh}}
+        </style></head><body><div class="hint">Elige "Guardar como PDF".</div><img src="${dataUrl}" alt="Dibujo de simetria"></body></html>`);
+        win.document.close();
+        win.onload = () => setTimeout(() => win.print(), 250);
+      }
+
+      function fullscreen() {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      }
+
+      function shortcuts(event) {
+        const key = event.key.toLowerCase();
+        if ((event.metaKey || event.ctrlKey) && key === "z") {
+          event.preventDefault();
+          event.shiftKey ? redo() : undo();
+        }
+        if ((event.metaKey || event.ctrlKey) && key === "y") {
+          event.preventDefault();
+          redo();
+        }
+      }
+
+      function notice(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(notice.timer);
+        notice.timer = setTimeout(() => toast.classList.remove("show"), 1500);
+        beep(260, .02);
+      }
+
+      function beep(freq, duration) {
+        if (!state.sound) return;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        state.audio ||= new AudioContext();
+        const osc = state.audio.createOscillator();
+        const gain = state.audio.createGain();
+        osc.frequency.value = freq;
+        osc.type = "sine";
+        gain.gain.value = .025;
+        osc.connect(gain);
+        gain.connect(state.audio.destination);
+        osc.start();
+        osc.stop(state.audio.currentTime + duration);
+      }
+
+      function clone(value) {
+        return JSON.parse(JSON.stringify(value));
+      }
+
+      function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+      }
+
+      function distance(a, b) {
+        return Math.hypot(a.x - b.x, a.y - b.y);
+      }
+
+      setup();
+    })();
+  </script>
+</body>
+</html>
